@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Eye Animation</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+video { display: none; }
+</style>
+</head>
+<body>
+
+<video id="video" src="video.mp4"
+ autoplay muted loop playsinline></video>
+
+<canvas id="screen"></canvas>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+
+const sample = document.createElement("canvas");
+const sctx = sample.getContext("2d");
+
+const cols = 100;
+const rows = 65;
+
+sample.width = cols;
+sample.height = rows;
+canvas.width = cols * 10;
+canvas.height = rows * 10;
+
+function animate() {
+  if (video.readyState >= 2) {
+    sctx.drawImage(video, 0, 0, cols, rows);
+    const pixels = sctx.getImageData(
+      0, 0, cols, rows
+    ).data;
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        const brightness =
+          (pixels[i] + pixels[i+1] + pixels[i+2]) / 3;
+
+        if (brightness > 35) {
+          ctx.fillStyle = `rgb(${brightness},${brightness},${brightness})`;
+          ctx.fillText("•", x * 10 + 5, y * 10 + 5);
+        }
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+video.addEventListener("loadeddata", animate);
+video.play().catch(() => {});
+</script>
+</body>
+</html>
